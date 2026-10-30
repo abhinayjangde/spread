@@ -120,6 +120,13 @@ const extraResolvers = {
             } catch { /* ignore */ }
             return users;
         }
+    },
+    AuthenticatedUser: {
+        posts: async (parent: User) => extraResolvers.User.posts(parent),
+        followers: async (parent: User) => extraResolvers.User.followers(parent),
+        following: async (parent: User) => extraResolvers.User.following(parent),
+        recommendedUsers: async (parent: User, args: any, ctx: GraphqlContext) =>
+            extraResolvers.User.recommendedUsers(parent, args, ctx)
     }
 }
 

@@ -54,7 +54,7 @@ export type Post = {
 export type Query = {
   __typename?: 'Query';
   getAllPosts?: Maybe<Array<Maybe<Post>>>;
-  getCurrentUser?: Maybe<User>;
+  getCurrentUser?: Maybe<AuthenticatedUser>;
   getSignedURLForPostImage?: Maybe<Scalars['String']['output']>;
   getUserById?: Maybe<User>;
   verifyGoogleToken?: Maybe<Scalars['String']['output']>;
@@ -78,6 +78,19 @@ export type QueryVerifyGoogleTokenArgs = {
 
 export type User = {
   __typename?: 'User';
+  avatar?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['String']['output']>;
+  firstName: Scalars['String']['output'];
+  followers?: Maybe<Array<Maybe<User>>>;
+  following?: Maybe<Array<Maybe<User>>>;
+  id: Scalars['ID']['output'];
+  lastName?: Maybe<Scalars['String']['output']>;
+  posts?: Maybe<Array<Maybe<Post>>>;
+  recommendedUsers?: Maybe<Array<Maybe<User>>>;
+};
+
+export type AuthenticatedUser = {
+  __typename?: 'AuthenticatedUser';
   avatar?: Maybe<Scalars['String']['output']>;
   createdAt?: Maybe<Scalars['String']['output']>;
   email: Scalars['String']['output'];
