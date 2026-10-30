@@ -76,6 +76,18 @@ Server will be available at:
 - **GraphQL API:** http://localhost:9000/graphql
 - **Health Check:** http://localhost:9000/health
 
+### Docker
+
+The server image does not contain `.env` files or application secrets. Pass
+configuration only when the container starts:
+
+```bash
+docker build -t spread-server ./server
+docker run --env-file ./server/.env -p 9000:9000 spread-server
+```
+
+Do not pass secrets with Docker `ARG` or bake them into the image.
+
 ---
 
 ## 📂 Project Structure

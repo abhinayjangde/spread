@@ -12,7 +12,6 @@ RUN corepack enable pnpm
 
 COPY package*.json .
 COPY prisma.config.ts .
-COPY .env .env
 COPY tsconfig.json .
 COPY pnpm-lock.yaml .
 
@@ -20,7 +19,7 @@ RUN pnpm install
 
 COPY src/ src/
 
-RUN pnpm run build
+RUN DATABASE_URL="postgresql://localhost:5432/spread" pnpm run build
 
 # Runner Stage
 FROM base AS runner
@@ -34,7 +33,6 @@ RUN corepack enable pnpm
 
 COPY package*.json .
 COPY prisma.config.ts .
-COPY .env .env
 COPY pnpm-lock.yaml .
 
 COPY --from=builder /build/dist /dist
