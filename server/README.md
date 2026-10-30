@@ -193,6 +193,7 @@ REDIS_URL="redis://localhost:6379"
 
 # JWT
 JWT_SECRET="your-secret-key"
+JWT_EXPIRATION_TIME="7d"
 
 # AWS S3 (optional, for image uploads)
 AWS_S3_ACCESS_KEY_ID="..."

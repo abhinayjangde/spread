@@ -1,4 +1,5 @@
 import dotenv from 'dotenv';
+import type { SignOptions } from 'jsonwebtoken';
 dotenv.config({
     path: "./.env"
 });
@@ -14,6 +15,7 @@ const _env = {
     },
     redisUrl: process.env.REDIS_URL,
     databaseUrl: process.env.DATABASE_URL,
+    jwtExpirationTime: (process.env.JWT_EXPIRATION_TIME || "7d") as NonNullable<SignOptions["expiresIn"]>
 }
 
 const env = Object.freeze(_env);

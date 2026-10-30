@@ -10,7 +10,9 @@ export class JWTService {
             email: user?.email
         }
 
-        const token = jwt.sign(payload, env.jwtSecret!)
+        const token = jwt.sign(payload, env.jwtSecret!, {
+            expiresIn: env.jwtExpirationTime,
+        })
         return token;
     }
 
