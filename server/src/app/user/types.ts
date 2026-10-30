@@ -6,9 +6,9 @@ export const types = `#graphql
         avatar: String 
         createdAt: String
 
-        followers: [User]
-        following: [User]
-        posts: [Post]
+        followers(limit: Int = 50, offset: Int = 0): [User]
+        following(limit: Int = 50, offset: Int = 0): [User]
+        posts(limit: Int = 50, offset: Int = 0): [Post]
 
         recommendedUsers: [User]
     }
@@ -21,9 +21,9 @@ export const types = `#graphql
         avatar: String
         createdAt: String
 
-        followers: [User]
-        following: [User]
-        posts: [Post]
+        followers(limit: Int = 50, offset: Int = 0): [User]
+        following(limit: Int = 50, offset: Int = 0): [User]
+        posts(limit: Int = 50, offset: Int = 0): [Post]
 
         recommendedUsers: [User]
     }

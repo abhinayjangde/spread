@@ -5,6 +5,7 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import env from "../../config/env.js";
 import { redis } from "../../lib/redis.js";
 import { PostService } from "../../services/post.js";
+import { getPagination } from "../../lib/pagination.js";
 
 export interface CreatePostPayload {
     content: string;
@@ -21,12 +22,16 @@ const s3Client = new S3Client({
 });
 
 const queries = {
-    getAllPosts: async (parent: any, args: any, ctx: GraphqlContext) => {
+    getAllPosts: async (parent: any, { limit, offset }: { limit?: number; offset?: number }, ctx: GraphqlContext) => {
         // const cachedPosts = await redis.get('allPosts');
         // if (cachedPosts) {
         //     return JSON.parse(cachedPosts);
         // }
-        const posts = await prisma.post.findMany({ orderBy: { createdAt: 'desc' } });
+        const posts = await prisma.post.findMany({
+            ...getPagination(limit, offset),
+            orderBy: { createdAt: 'desc' },
+            include: { author: true },
+        });
         // await redis.set('allPosts', JSON.stringify(posts));
         return posts;
     },
@@ -72,10 +77,9 @@ const mutations = {
 
 const extraResolvers = {
     Post: {
-        author: async (parent: any) => {
-            return prisma.user.findUnique({
-                where: { id: parent.authorId }
-            });
+        author: async (parent: any, args: any, ctx: GraphqlContext) => {
+            if (parent.author) return parent.author;
+            return ctx.loaders.userById.load(parent.authorId);
         }
     }
 }

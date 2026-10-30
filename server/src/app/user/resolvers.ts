@@ -3,6 +3,7 @@ import type { GraphqlContext } from "../../interfaces.js";
 import type { User, Follow } from "../../generated/prisma/client.js";
 import { UserService } from "../../services/user.js";
 import { redis } from "../../lib/redis.js";
+import { getPagination } from "../../lib/pagination.js";
 
 
 const queries = {
@@ -44,28 +45,20 @@ const mutations = {
 
 const extraResolvers = {
     User: {
-        posts: async (parent: User) => {
-
-            const posts = await prisma.post.findMany({
-                where: { authorId: parent.id },
-                orderBy: { createdAt: 'desc' }
-            });
-
-            return posts;
+        posts: async (parent: User, { limit, offset }: { limit?: number; offset?: number }, ctx: GraphqlContext) => {
+            const posts = await ctx.loaders.postsByAuthor.load(parent.id);
+            const { skip, take } = getPagination(limit, offset);
+            return posts.slice(skip, skip + take);
         },
-        followers: async (parent: User) => {
-            const follows = await prisma.follow.findMany({
-                where: { following: { id: parent.id } },
-                include: { follower: true }
-            });
-            return follows.map((f: Follow & { follower: User }) => f.follower);
+        followers: async (parent: User, { limit, offset }: { limit?: number; offset?: number }, ctx: GraphqlContext) => {
+            const users = await ctx.loaders.followersByUser.load(parent.id);
+            const { skip, take } = getPagination(limit, offset);
+            return users.slice(skip, skip + take);
         },
-        following: async (parent: User) => {
-            const follows = await prisma.follow.findMany({
-                where: { follower: { id: parent.id } },
-                include: { following: true }
-            });
-            return follows.map((f: Follow & { following: User }) => f.following);
+        following: async (parent: User, { limit, offset }: { limit?: number; offset?: number }, ctx: GraphqlContext) => {
+            const users = await ctx.loaders.followingByUser.load(parent.id);
+            const { skip, take } = getPagination(limit, offset);
+            return users.slice(skip, skip + take);
         },
 
 
@@ -122,9 +115,12 @@ const extraResolvers = {
         }
     },
     AuthenticatedUser: {
-        posts: async (parent: User) => extraResolvers.User.posts(parent),
-        followers: async (parent: User) => extraResolvers.User.followers(parent),
-        following: async (parent: User) => extraResolvers.User.following(parent),
+        posts: async (parent: User, args: { limit?: number; offset?: number }, ctx: GraphqlContext) =>
+            extraResolvers.User.posts(parent, args, ctx),
+        followers: async (parent: User, args: { limit?: number; offset?: number }, ctx: GraphqlContext) =>
+            extraResolvers.User.followers(parent, args, ctx),
+        following: async (parent: User, args: { limit?: number; offset?: number }, ctx: GraphqlContext) =>
+            extraResolvers.User.following(parent, args, ctx),
         recommendedUsers: async (parent: User, args: any, ctx: GraphqlContext) =>
             extraResolvers.User.recommendedUsers(parent, args, ctx)
     }

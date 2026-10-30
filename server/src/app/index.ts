@@ -7,6 +7,7 @@ import { User } from "./user/index.js";
 import { Post } from "./post/index.js";
 import type { GraphqlContext } from "../interfaces.js";
 import { JWTService } from "../services/jwt.js";
+import { createLoaders } from "../lib/loaders.js";
 
 
 export async function startServer() {
@@ -62,7 +63,8 @@ export async function startServer() {
             context: async ({ req, res }) => {
                 const token = req.headers.authorization?.split(" ")[1];
                 return {
-                    user: token ? JWTService.decodeToken(token) : undefined
+                    user: token ? JWTService.decodeToken(token) : undefined,
+                    loaders: createLoaders()
                 }
             }
         }),
