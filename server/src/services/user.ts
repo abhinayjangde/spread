@@ -1,6 +1,7 @@
 import axios from "axios";
 import { prisma } from "../lib/db.js";
 import { JWTService } from "./jwt.js";
+import env from "../config/env.js";
 
 interface GoogleTokenResult {
     nbf?: string;
@@ -8,7 +9,7 @@ interface GoogleTokenResult {
     picture: string;
     given_name: string;
     family_name: string;
-    email_verified: string;
+    email_verified: string | boolean;
     iss?: string;
     azp?: string;
     aud?: string;
@@ -22,14 +23,38 @@ interface GoogleTokenResult {
     typ?: string;
 }
 
+const GOOGLE_ISSUERS = new Set(["accounts.google.com", "https://accounts.google.com"]);
+
 export class UserService {
     public static async verifyGoogleToken(token: string): Promise<string> {
-        const googleToken = token;
+        if (!env.googleClientId) {
+            throw new Error("Google authentication is not configured.");
+        }
+
         const googleOAuthURL = new URL('https://oauth2.googleapis.com/tokeninfo');
-        googleOAuthURL.searchParams.append('id_token', googleToken);
+        googleOAuthURL.searchParams.append('id_token', token);
         const { data } = await axios.get<GoogleTokenResult>(googleOAuthURL.toString(), {
             responseType: 'json'
         });
+
+        const now = Math.floor(Date.now() / 1000);
+        const expiresAt = Number(data.exp);
+        const issuedAt = Number(data.iat);
+        const emailVerified = data.email_verified === "true" || data.email_verified === true;
+
+        if (
+            !data.sub ||
+            !data.email ||
+            !data.given_name ||
+            !GOOGLE_ISSUERS.has(data.iss ?? "") ||
+            data.aud !== env.googleClientId ||
+            !emailVerified ||
+            !Number.isFinite(expiresAt) ||
+            expiresAt <= now ||
+            (Number.isFinite(issuedAt) && issuedAt > now)
+        ) {
+            throw new Error("Invalid Google identity token.");
+        }
 
         try {
             const existingUser = await prisma.user.findUnique({

@@ -195,6 +195,9 @@ REDIS_URL="redis://localhost:6379"
 JWT_SECRET="your-secret-key"
 JWT_EXPIRATION_TIME="7d"
 
+# Google OAuth
+GOOGLE_CLIENT_ID="your-google-client-id"
+
 # AWS S3 (optional, for image uploads)
 AWS_S3_ACCESS_KEY_ID="..."
 AWS_S3_SECRET_ACCESS_KEY="..."

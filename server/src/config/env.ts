@@ -15,6 +15,7 @@ const _env = {
     },
     redisUrl: process.env.REDIS_URL,
     databaseUrl: process.env.DATABASE_URL,
+    googleClientId: process.env.GOOGLE_CLIENT_ID,
     jwtExpirationTime: (process.env.JWT_EXPIRATION_TIME || "7d") as NonNullable<SignOptions["expiresIn"]>
 }
 
