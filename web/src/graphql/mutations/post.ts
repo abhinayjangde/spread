@@ -6,3 +6,15 @@ export const createPostMutation = `#graphql
         }
     }
 `;
+
+export const likePostMutation = `#graphql
+    mutation LikePost($postId: ID!) {
+        likePost(postId: $postId)
+    }
+`;
+
+export const unlikePostMutation = `#graphql
+    mutation UnlikePost($postId: ID!) {
+        unlikePost(postId: $postId)
+    }
+`;

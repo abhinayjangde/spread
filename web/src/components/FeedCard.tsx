@@ -2,14 +2,21 @@ import Image from 'next/image'
 import React from 'react'
 import { FiMessageSquare } from "react-icons/fi";
 import { AiOutlineRetweet } from "react-icons/ai";
-import { FaRegHeart } from "react-icons/fa";
+import { FaHeart, FaRegHeart } from "react-icons/fa";
 import { MdOutlineFileUpload } from "react-icons/md";
 import { Post } from '@/gql/graphql';
 import Link from 'next/link';
+import { useCurrentUser } from "@/hooks/user";
+import { useTogglePostLike } from "@/hooks/post";
 
-export interface PostProps extends Post { }
+export interface PostProps extends Post {
+    likeCount?: number | null;
+    likedByMe?: boolean | null;
+}
 
 const FeedCard: React.FC<{ posts: PostProps[] }> = ({ posts }) => {
+    const { user } = useCurrentUser();
+    const likeMutation = useTogglePostLike();
 
     return (
         <>
@@ -77,9 +84,21 @@ const FeedCard: React.FC<{ posts: PostProps[] }> = ({ posts }) => {
                                 <AiOutlineRetweet className="text-base sm:text-lg" />
                                 <span className="text-xs sm:text-sm hidden xs:inline">0</span>
                             </button>
-                            <button className="flex items-center gap-1 sm:gap-2 p-1.5 sm:p-2 rounded-full hover:bg-red-50 dark:hover:bg-red-500/10 hover:text-red-500 transition-all group">
-                                <FaRegHeart className="text-base sm:text-lg" />
-                                <span className="text-xs sm:text-sm hidden xs:inline">0</span>
+                            <button
+                                type="button"
+                                aria-label={post.likedByMe ? "Unlike post" : "Like post"}
+                                aria-pressed={post.likedByMe ?? false}
+                                disabled={!user || likeMutation.isPending}
+                                onClick={() => likeMutation.mutate({
+                                    postId: post.id,
+                                    liked: post.likedByMe ?? false,
+                                })}
+                                className={`flex items-center gap-1 sm:gap-2 p-1.5 sm:p-2 rounded-full hover:bg-red-50 dark:hover:bg-red-500/10 hover:text-red-500 transition-all group disabled:cursor-not-allowed disabled:opacity-60 ${post.likedByMe ? "text-red-500" : ""}`}
+                            >
+                                {post.likedByMe
+                                    ? <FaHeart className="text-base sm:text-lg" />
+                                    : <FaRegHeart className="text-base sm:text-lg" />}
+                                <span className="text-xs sm:text-sm hidden xs:inline">{post.likeCount ?? 0}</span>
                             </button>
                             <button className="flex items-center gap-1 sm:gap-2 p-1.5 sm:p-2 rounded-full hover:bg-blue-50 dark:hover:bg-blue-500/10 hover:text-blue-500 transition-all group">
                                 <MdOutlineFileUpload className="text-base sm:text-lg" />

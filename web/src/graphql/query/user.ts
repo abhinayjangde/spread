@@ -34,6 +34,8 @@ export const getCurrentUserQuery = `#graphql
         id,
         content,
         imageURL,
+        likeCount,
+        likedByMe,
         author {
           firstName,
           lastName,
@@ -68,6 +70,8 @@ export const getUserByIdQuery = `#graphql
         content,
         imageURL,
         createdAt,
+        likeCount,
+        likedByMe,
         author {
           id,
           firstName,

@@ -72,7 +72,29 @@ const mutations = {
             imageURL: payload.imageURL,
             userId: ctx.user.id
         })
-    }
+    },
+    likePost: async (parent: any, { postId }: { postId: string }, ctx: GraphqlContext) => {
+        if (!ctx.user || !ctx.user.id) {
+            throw new Error("You must be logged in to like a post");
+        }
+
+        await prisma.like.upsert({
+            where: { userId_postId: { userId: ctx.user.id, postId } },
+            create: { userId: ctx.user.id, postId },
+            update: {},
+        });
+        return true;
+    },
+    unlikePost: async (parent: any, { postId }: { postId: string }, ctx: GraphqlContext) => {
+        if (!ctx.user || !ctx.user.id) {
+            throw new Error("You must be logged in to unlike a post");
+        }
+
+        await prisma.like.deleteMany({
+            where: { userId: ctx.user.id, postId },
+        });
+        return true;
+    },
 }
 
 const extraResolvers = {
@@ -80,7 +102,11 @@ const extraResolvers = {
         author: async (parent: any, args: any, ctx: GraphqlContext) => {
             if (parent.author) return parent.author;
             return ctx.loaders.userById.load(parent.authorId);
-        }
+        },
+        likeCount: (parent: { id: string }, args: any, ctx: GraphqlContext) =>
+            ctx.loaders.likeCountByPost.load(parent.id),
+        likedByMe: (parent: { id: string }, args: any, ctx: GraphqlContext) =>
+            ctx.loaders.userLikedPost.load(parent.id),
     }
 }
 

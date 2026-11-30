@@ -11,5 +11,7 @@ export const types = `#graphql
     imageURL: String
     createdAt: String
     author: User
+    likeCount: Int!
+    likedByMe: Boolean!
   }
 `;

@@ -99,11 +99,35 @@ const createFollowingLoader = () => new BatchLoader<string, User[]>(async (userI
     return new Map([...userIds].map((id) => [id, grouped.get(id) ?? []]));
 });
 
-export const createLoaders = () => ({
+const createLikeCountLoader = () => new BatchLoader<string, number>(async (postIds) => {
+    const counts = await prisma.like.groupBy({
+        by: ["postId"],
+        where: { postId: { in: [...postIds] } },
+        _count: { postId: true },
+    });
+    const countByPostId = new Map(counts.map(({ postId, _count }) => [postId, _count.postId]));
+    return new Map([...postIds].map((postId) => [postId, countByPostId.get(postId) ?? 0]));
+});
+
+const createUserLikedPostLoader = (userId?: string) =>
+    new BatchLoader<string, boolean>(async (postIds) => {
+        if (!userId) return new Map([...postIds].map((postId) => [postId, false]));
+
+        const likes = await prisma.like.findMany({
+            where: { userId, postId: { in: [...postIds] } },
+            select: { postId: true },
+        });
+        const likedPostIds = new Set(likes.map(({ postId }) => postId));
+        return new Map([...postIds].map((postId) => [postId, likedPostIds.has(postId)]));
+    });
+
+export const createLoaders = (userId?: string) => ({
     userById: createUserLoader(),
     postsByAuthor: createPostsLoader(),
     followersByUser: createFollowersLoader(),
     followingByUser: createFollowingLoader(),
+    likeCountByPost: createLikeCountLoader(),
+    userLikedPost: createUserLikedPostLoader(userId),
 });
 
 export type Loaders = ReturnType<typeof createLoaders>;

@@ -6,6 +6,8 @@ export const getAllPostsQuery = `#graphql
       content,
       imageURL,
       createdAt
+      likeCount
+      likedByMe
       author {
         id,
         firstName,
