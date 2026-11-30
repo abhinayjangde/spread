@@ -52,6 +52,7 @@ export async function startServer() {
         },
         introspection: true,
         csrfPrevention: false,
+        stopOnTerminationSignals: false,
     });
 
     await apolloServer.start();
@@ -69,5 +70,5 @@ export async function startServer() {
             }
         }),
     );
-    return app;
+    return { app, apolloServer };
 }

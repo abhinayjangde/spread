@@ -323,6 +323,8 @@ pnpm dev
 
 The Next.js application will start at `http://localhost:3000`
 
+Both services handle `SIGINT` and `SIGTERM`. The backend drains active HTTP requests before stopping Apollo Server and closing Prisma and Redis; Next.js handles its own HTTP server and development-server cleanup.
+
 ### Access the Application
 
 - **Web App:** [http://localhost:3000](http://localhost:3000)
